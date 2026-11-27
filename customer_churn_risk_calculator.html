@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Churn Risk Calculator | Predictive Analytics Capstone</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom range slider styling for clean executive look */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 0.5rem;
+      border-radius: 9999px;
+      background: #e2e8f0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -0.35rem;
+      background-color: #2563eb;
+      height: 1.2rem;
+      width: 1.2rem;
+      border-radius: 9999px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.25);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+      background-color: #1d4ed8;
+    }
+    input[type="range"]:disabled::-webkit-slider-thumb {
+      background-color: #94a3b8;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex flex-col justify-between">
+
+  <!-- Top Header Banner -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-blue-600 text-white font-bold text-sm shadow">
+            ML
+          </span>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Customer Churn Risk Calculator</h1>
+        </div>
+        <p class="text-slate-400 text-xs sm:text-sm mt-1">
+          Interactive Retention Scoring Powered by Trained Logistic Regression Weights
+        </p>
+      </div>
+
+      <!-- Quick Scenario Preset Pills -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-medium text-slate-400 mr-1 hidden md:inline">Presets:</span>
+        <button type="button" onclick="applyPreset('highRisk')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 transition">
+          New High-Bill (High Risk)
+        </button>
+        <button type="button" onclick="applyPreset('average')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition">
+          Average Telco Profile
+        </button>
+        <button type="button" onclick="applyPreset('lowRisk')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition">
+          Loyal Long-Term (Low Risk)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Dashboard Grid -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+
+      <!-- Left Column: Customer Feature Inputs (7 cols on desktop) -->
+      <section class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-7 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Customer Account Parameters</h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Adjust sliders or enter exact values to simulate churn probability.</p>
+            </div>
+            <button type="button" onclick="resetDefaults()" class="text-xs font-semibold text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition">
+              Reset
+            </button>
+          </div>
+
+          <div class="space-y-7">
+            <!-- Input 1: Tenure -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label for="tenureInput" class="text-sm font-semibold text-slate-800">
+                  Tenure <span class="text-slate-400 font-normal">(Months with Company)</span>
+                </label>
+                <div class="flex items-center gap-1.5">
+                  <input type="number" id="tenureInput" min="0" max="72" step="1" value="12"
+                    class="w-20 text-right font-bold text-sm text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  <span class="text-xs font-medium text-slate-500 w-7">mos</span>
+                </div>
+              </div>
+              <input type="range" id="tenureSlider" min="0" max="72" step="1" value="12" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                <span>0 mos (New)</span>
+                <span>24 mos</span>
+                <span>48 mos</span>
+                <span>72 mos (6 yrs)</span>
+              </div>
+            </div>
+
+            <!-- Input 2: Monthly Charges -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label for="monthlyInput" class="text-sm font-semibold text-slate-800">
+                  Monthly Charges <span class="text-slate-400 font-normal">(Recurring Bill)</span>
+                </label>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-medium text-slate-500">$</span>
+                  <input type="number" id="monthlyInput" min="18" max="120" step="0.5" value="75"
+                    class="w-24 text-right font-bold text-sm text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+              </div>
+              <input type="range" id="monthlySlider" min="18" max="120" step="0.5" value="75" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                <span>$18.00 (Basic)</span>
+                <span>$50.00</span>
+                <span>$85.00</span>
+                <span>$120.00 (Premium)</span>
+              </div>
+            </div>
+
+            <!-- Input 3: Total Charges -->
+            <div class="pt-2 border-t border-slate-100">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2">
+                <label for="totalInput" class="text-sm font-semibold text-slate-800">
+                  Total Cumulative Charges
+                </label>
+                <div class="flex items-center justify-between sm:justify-end gap-3">
+                  <!-- Auto-Sync Toggle -->
+                  <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
+                    <input type="checkbox" id="autoSyncCheckbox" checked class="w-3.5 h-3.5 text-blue-600 rounded focus:ring-blue-500" />
+                    <span class="text-xs font-medium text-slate-700">Auto-sync (Tenure × Monthly)</span>
+                  </label>
+                  <div class="flex items-center gap-1">
+                    <span class="text-xs font-medium text-slate-500">$</span>
+                    <input type="number" id="totalInput" min="0" max="9000" step="10" value="900" disabled
+                      class="w-24 text-right font-bold text-sm text-slate-700 bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-75" />
+                  </div>
+                </div>
+              </div>
+              <input type="range" id="totalSlider" min="0" max="9000" step="10" value="900" disabled class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                <span>$0</span>
+                <span>$3,000</span>
+                <span>$6,000</span>
+                <span>$9,000</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Export / Copy Summary Bar -->
+        <div class="mt-8 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p class="text-xs text-slate-500">
+            Log-Odds Score (<code class="font-mono text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded">z</code>):
+            <span id="zScoreDisplay" class="font-mono font-semibold text-slate-800">-0.023</span>
+          </p>
+          <button type="button" id="copyReportBtn" onclick="copyAssessmentSummary()"
+            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+            </svg>
+            <span id="copyBtnText">Copy Risk Report</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Column: Prediction Output & Feature Impact (5 cols on desktop) -->
+      <section class="lg:col-span-5 flex flex-col gap-6">
+
+        <!-- Main Risk Score Card -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-7">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Predicted Churn Probability</span>
+            <span id="riskBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">
+              Moderate Risk
+            </span>
+          </div>
+
+          <div class="flex items-baseline gap-3 my-2">
+            <span id="probabilityDisplay" class="text-5xl sm:text-6xl font-extrabold tracking-tight text-slate-900">49.4%</span>
+            <span class="text-xs font-medium text-slate-500">likelihood to cancel</span>
+          </div>
+
+          <!-- Progress Gauge Bar -->
+          <div class="mt-4">
+            <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200">
+              <div id="riskProgressBar" class="h-full rounded-full bg-amber-500 transition-all duration-300 ease-out" style="width: 49.4%;"></div>
+            </div>
+            <div class="flex justify-between text-[11px] font-medium text-slate-400 mt-1.5">
+              <span>0% (Safe)</span>
+              <span>30% Threshold</span>
+              <span>60% High Risk</span>
+              <span>100%</span>
+            </div>
+          </div>
+
+          <!-- Actionable Retention Recommendation Box -->
+          <div id="recommendationBox" class="mt-6 p-4 rounded-xl bg-amber-50 border border-amber-200/80 transition-colors duration-300">
+            <div class="flex items-start gap-3">
+              <div id="recIconContainer" class="mt-0.5 p-1.5 rounded-lg bg-amber-100 text-amber-700 shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+              </div>
+              <div>
+                <h3 id="recTitle" class="text-xs font-bold uppercase tracking-wide text-amber-900">Proactive Retention Check-In</h3>
+                <p id="recText" class="text-xs sm:text-sm text-amber-800 mt-1 leading-relaxed">
+                  Customer sits in the moderate risk zone. Consider offering a complimentary service audit or bundling add-ons to increase perceived value.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feature Contribution Breakdown Card -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="text-sm font-bold text-slate-900">Log-Odds Feature Contribution</h3>
+            <span class="text-[11px] font-medium text-slate-400">Model Weights Impact</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-4">
+            Positive values (<span class="text-rose-600 font-semibold">+</span>) push churn risk up; negative values (<span class="text-emerald-600 font-semibold">-</span>) protect retention.
+          </p>
+
+          <div class="space-y-4">
+            <!-- Tenure Impact -->
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-semibold text-slate-700">Tenure Loyalty Effect</span>
+                <span id="tenureImpactVal" class="font-mono font-bold text-emerald-600">-0.740</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden flex">
+                <div id="tenureImpactBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 35%;"></div>
+              </div>
+            </div>
+
+            <!-- Monthly Charges Impact -->
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-semibold text-slate-700">Monthly Bill Pressure</span>
+                <span id="monthlyImpactVal" class="font-mono font-bold text-rose-600">+2.254</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden flex">
+                <div id="monthlyImpactBar" class="h-full bg-rose-500 rounded-full transition-all duration-300" style="width: 65%;"></div>
+              </div>
+            </div>
+
+            <!-- Total Charges Impact -->
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-semibold text-slate-700">Cumulative Spend Offset</span>
+                <span id="totalImpactVal" class="font-mono font-bold text-slate-600">+0.090</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden flex">
+                <div id="totalImpactBar" class="h-full bg-blue-500 rounded-full transition-all duration-300" style="width: 12%;"></div>
+              </div>
+            </div>
+
+            <!-- Baseline Intercept -->
+            <div class="pt-2 border-t border-slate-100 flex justify-between text-xs text-slate-500">
+              <span>Model Baseline Intercept</span>
+              <span class="font-mono font-medium text-slate-700">-1.627</span>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- Model Specs Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 font-medium">
+        <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">Model Specs</span>
+        <span>Logistic Regression</span>
+        <span class="text-slate-300">|</span>
+        <span>Telco Dataset (n=7,043)</span>
+        <span class="text-slate-300">|</span>
+        <span class="text-emerald-700 font-semibold">79.77% Test Accuracy</span>
+      </div>
+      <div class="text-slate-400">
+        Predictive Analytics Portfolio Capstone
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive Prediction Logic -->
+  <script>
+    // Exact Trained Logistic Regression Parameters
+    const MODEL_WEIGHTS = {
+      intercept: -1.6267791996430512,
+      tenure: -0.06169279455048746,
+      MonthlyCharges: 0.030056721260382037,
+      TotalCharges: 0.00009991843799326868
+    };
+
+    // DOM Elements
+    const tenureSlider = document.getElementById('tenureSlider');
+    const tenureInput = document.getElementById('tenureInput');
+    const monthlySlider = document.getElementById('monthlySlider');
+    const monthlyInput = document.getElementById('monthlyInput');
+    const totalSlider = document.getElementById('totalSlider');
+    const totalInput = document.getElementById('totalInput');
+    const autoSyncCheckbox = document.getElementById('autoSyncCheckbox');
+
+    const probabilityDisplay = document.getElementById('probabilityDisplay');
+    const zScoreDisplay = document.getElementById('zScoreDisplay');
+    const riskBadge = document.getElementById('riskBadge');
+    const riskProgressBar = document.getElementById('riskProgressBar');
+
+    const recommendationBox = document.getElementById('recommendationBox');
+    const recIconContainer = document.getElementById('recIconContainer');
+    const recTitle = document.getElementById('recTitle');
+    const recText = document.getElementById('recText');
+
+    const tenureImpactVal = document.getElementById('tenureImpactVal');
+    const tenureImpactBar = document.getElementById('tenureImpactBar');
+    const monthlyImpactVal = document.getElementById('monthlyImpactVal');
+    const monthlyImpactBar = document.getElementById('monthlyImpactBar');
+    const totalImpactVal = document.getElementById('totalImpactVal');
+    const totalImpactBar = document.getElementById('totalImpactBar');
+
+    let latestReportText = '';
+
+    // Synchronize slider & numeric inputs and calculate prediction
+    function updateCalculator(source) {
+      let tenure = parseFloat(tenureInput.value) || 0;
+      let monthly = parseFloat(monthlyInput.value) || 0;
+      let total = parseFloat(totalInput.value) || 0;
+
+      // Clamp values to safe ranges
+      tenure = Math.min(72, Math.max(0, tenure));
+      monthly = Math.min(120, Math.max(18, monthly));
+
+      // Handle Auto-Sync Total Charges (Tenure * MonthlyCharges)
+      if (autoSyncCheckbox.checked) {
+        total = Math.round(tenure * monthly);
+        totalInput.value = total;
+        totalSlider.value = Math.min(9000, total);
+        totalInput.disabled = true;
+        totalSlider.disabled = true;
+      } else {
+        totalInput.disabled = false;
+        totalSlider.disabled = false;
+        total = Math.min(9000, Math.max(0, total));
+      }
+
+      // Compute exact log-odds contributions
+      const tenureContrib = MODEL_WEIGHTS.tenure * tenure;
+      const monthlyContrib = MODEL_WEIGHTS.MonthlyCharges * monthly;
+      const totalContrib = MODEL_WEIGHTS.TotalCharges * total;
+
+      // Exact Logistic Regression z-score and sigmoid probability
+      const z = MODEL_WEIGHTS.intercept + tenureContrib + monthlyContrib + totalContrib;
+      const probability = 1 / (1 + Math.exp(-z));
+      const percentage = (probability * 100).toFixed(1);
+
+      // Update UI Readouts
+      probabilityDisplay.textContent = `${percentage}%`;
+      zScoreDisplay.textContent = z.toFixed(3);
+      riskProgressBar.style.width = `${Math.min(100, Math.max(2, probability * 100))}%`;
+
+      // Update Feature Contribution Breakdown
+      tenureImpactVal.textContent = (tenureContrib >= 0 ? '+' : '') + tenureContrib.toFixed(3);
+      monthlyImpactVal.textContent = (monthlyContrib >= 0 ? '+' : '') + monthlyContrib.toFixed(3);
+      totalImpactVal.textContent = (totalContrib >= 0 ? '+' : '') + totalContrib.toFixed(3);
+
+      // Normalize contribution bars visually (max expected magnitude ~4.5 for tenure, ~3.6 for monthly, ~0.9 for total)
+      tenureImpactBar.style.width = `${Math.min(100, (Math.abs(tenureContrib) / 4.5) * 100)}%`;
+      monthlyImpactBar.style.width = `${Math.min(100, (Math.abs(monthlyContrib) / 3.6) * 100)}%`;
+      totalImpactBar.style.width = `${Math.min(100, (Math.abs(totalContrib) / 0.9) * 100)}%`;
+
+      // Determine Risk Tier & Dynamic Retention Strategy
+      let riskLevel = '';
+      if (probability < 0.30) {
+        riskLevel = 'Low Risk';
+        riskBadge.textContent = 'Low Risk';
+        riskBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+        riskProgressBar.className = 'h-full rounded-full bg-emerald-500 transition-all duration-300 ease-out';
+
+        recommendationBox.className = 'mt-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200/80 transition-colors duration-300';
+        recIconContainer.className = 'mt-0.5 p-1.5 rounded-lg bg-emerald-100 text-emerald-700 shrink-0';
+        recTitle.className = 'text-xs font-bold uppercase tracking-wide text-emerald-900';
+        recText.className = 'text-xs sm:text-sm text-emerald-800 mt-1 leading-relaxed';
+
+        recTitle.textContent = 'Loyalty & Upsell Opportunity';
+        recText.textContent = tenure >= 24
+          ? 'Strong tenure anchors low churn probability. Ideal candidate for VIP loyalty perks, referral incentives, or multi-service bundle upgrades.'
+          : 'Healthy cost-to-tenure balance keeps churn risk low. Maintain standard engagement and periodic satisfaction check-ins.';
+      } else if (probability < 0.60) {
+        riskLevel = 'Moderate Risk';
+        riskBadge.textContent = 'Moderate Risk';
+        riskBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200';
+        riskProgressBar.className = 'h-full rounded-full bg-amber-500 transition-all duration-300 ease-out';
+
+        recommendationBox.className = 'mt-6 p-4 rounded-xl bg-amber-50 border border-amber-200/80 transition-colors duration-300';
+        recIconContainer.className = 'mt-0.5 p-1.5 rounded-lg bg-amber-100 text-amber-700 shrink-0';
+        recTitle.className = 'text-xs font-bold uppercase tracking-wide text-amber-900';
+        recText.className = 'text-xs sm:text-sm text-amber-800 mt-1 leading-relaxed';
+
+        recTitle.textContent = 'Proactive Retention Check-In';
+        recText.textContent = monthly > 70
+          ? 'Elevated monthly charges are creating moderate friction. Offer a 1-year contract rate lock or complimentary speed/feature tier boost.'
+          : 'Early-to-mid tenure customer with moderate risk. Schedule a proactive onboarding check-in to reinforce product adoption.';
+      } else {
+        riskLevel = 'High Risk';
+        riskBadge.textContent = 'High Risk';
+        riskBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200';
+        riskProgressBar.className = 'h-full rounded-full bg-rose-600 transition-all duration-300 ease-out';
+
+        recommendationBox.className = 'mt-6 p-4 rounded-xl bg-rose-50 border border-rose-200/80 transition-colors duration-300';
+        recIconContainer.className = 'mt-0.5 p-1.5 rounded-lg bg-rose-100 text-rose-700 shrink-0';
+        recTitle.className = 'text-xs font-bold uppercase tracking-wide text-rose-900';
+        recText.className = 'text-xs sm:text-sm text-rose-800 mt-1 leading-relaxed';
+
+        recTitle.textContent = 'Immediate Retention Intervention Required';
+        recText.textContent = tenure <= 12
+          ? 'Critical early-tenure + high monthly bill profile. Trigger an immediate retention specialist outreach with a 15–20% 1-year contract discount.'
+          : 'High monthly bill pressure outweighs tenure protection. Offer a personalized plan right-sizing review or loyalty billing credit immediately.';
+      }
+
+      // Store summary for clipboard export
+      latestReportText = `Customer Churn Risk Assessment | Risk: ${percentage}% (${riskLevel}) | Tenure: ${tenure} mos | Monthly Charges: $${monthly.toFixed(2)} | Total Charges: $${total.toFixed(2)}`;
+    }
+
+    // Event Listeners for Bidirectional Sync
+    tenureSlider.addEventListener('input', () => {
+      tenureInput.value = tenureSlider.value;
+      updateCalculator('tenureSlider');
+    });
+    tenureInput.addEventListener('input', () => {
+      tenureSlider.value = tenureInput.value;
+      updateCalculator('tenureInput');
+    });
+
+    monthlySlider.addEventListener('input', () => {
+      monthlyInput.value = monthlySlider.value;
+      updateCalculator('monthlySlider');
+    });
+    monthlyInput.addEventListener('input', () => {
+      monthlySlider.value = monthlyInput.value;
+      updateCalculator('monthlyInput');
+    });
+
+    totalSlider.addEventListener('input', () => {
+      totalInput.value = totalSlider.value;
+      updateCalculator('totalSlider');
+    });
+    totalInput.addEventListener('input', () => {
+      totalSlider.value = totalInput.value;
+      updateCalculator('totalInput');
+    });
+
+    autoSyncCheckbox.addEventListener('change', () => {
+      updateCalculator('autoSync');
+    });
+
+    // Scenario Presets
+    function applyPreset(type) {
+      autoSyncCheckbox.checked = true;
+      if (type === 'highRisk') {
+        tenureInput.value = 2;
+        tenureSlider.value = 2;
+        monthlyInput.value = 98.5;
+        monthlySlider.value = 98.5;
+      } else if (type === 'average') {
+        tenureInput.value = 32;
+        tenureSlider.value = 32;
+        monthlyInput.value = 64.5;
+        monthlySlider.value = 64.5;
+      } else if (type === 'lowRisk') {
+        tenureInput.value = 60;
+        tenureSlider.value = 60;
+        monthlyInput.value = 45.0;
+        monthlySlider.value = 45.0;
+      }
+      updateCalculator('preset');
+    }
+
+    // Reset to Default State
+    function resetDefaults() {
+      autoSyncCheckbox.checked = true;
+      tenureInput.value = 12;
+      tenureSlider.value = 12;
+      monthlyInput.value = 75;
+      monthlySlider.value = 75;
+      updateCalculator('reset');
+    }
+
+    // Copy Assessment Summary to Clipboard (iframe-safe)
+    function copyAssessmentSummary() {
+      const tempInput = document.createElement('textarea');
+      tempInput.value = latestReportText;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      const copyBtnText = document.getElementById('copyBtnText');
+      copyBtnText.textContent = 'Copied!';
+      setTimeout(() => {
+        copyBtnText.textContent = 'Copy Risk Report';
+      }, 2000);
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      updateCalculator('init');
+    });
+  </script>
+</body>
+</html>
