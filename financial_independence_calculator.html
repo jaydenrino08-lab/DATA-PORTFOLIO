@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WealthGrowth | Financial Independence Simulator</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js for Interactive Visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Custom Configuration & Styling -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        },
+                        emerald: {
+                            450: '#10b981',
+                            550: '#059669',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Range Slider Styling for Executive Fintech Aesthetic */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        /* Slider Track */
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #334155; /* slate-700 */
+        }
+
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #334155;
+        }
+
+        /* Slider Thumb */
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -6px;
+            background-color: #10b981; /* emerald-500 */
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            border: 2px solid #0f172a;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            background-color: #10b981;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            border: 2px solid #0f172a;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+        input[type="range"]:hover::-webkit-slider-thumb {
+            transform: scale(1.15);
+            background-color: #34d399; /* emerald-400 */
+        }
+
+        input[type="range"]:focus {
+            outline: none;
+        }
+
+        /* Custom Scrollbar for Table */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* Hide number input spinners */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
+
+    <!-- Top Navigation Bar -->
+    <header class="border-b border-slate-800/80 bg-slate-900/70 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                    <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
+                    </svg>
+                </div>
+                <div>
+                    <span class="font-bold text-lg tracking-tight text-white">Wealth<span class="text-emerald-400">Pulse</span></span>
+                    <span class="hidden sm:inline-block text-xs text-slate-400 ml-2 px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700">FI Simulator</span>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <button id="resetBtn" class="text-xs sm:text-sm font-medium text-slate-400 hover:text-white px-3 py-1.5 rounded-lg hover:bg-slate-800 transition-colors flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                    </svg>
+                    <span>Reset Defaults</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        
+        <!-- Header Intro -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Compound Interest & Wealth Projection</h1>
+                <p class="text-slate-400 text-sm sm:text-base mt-1">Simulate your path to financial independence with monthly compounding precision.</p>
+            </div>
+            <div class="inline-flex items-center gap-2 text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-lg self-start md:self-auto">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                Compounded Monthly
+            </div>
+        </div>
+
+        <!-- Top KPI Summary Cards -->
+        <section aria-label="Key Performance Indicators" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            
+            <!-- KPI 1: Final Portfolio Value -->
+            <div class="bg-gradient-to-br from-slate-900 to-slate-850 border border-emerald-500/30 rounded-2xl p-6 shadow-xl relative overflow-hidden group">
+                <div class="absolute -right-6 -top-6 w-28 h-28 bg-emerald-500/10 rounded-full blur-2xl group-hover:bg-emerald-500/20 transition-all"></div>
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-sm font-medium text-slate-400">Final Portfolio Value</span>
+                    <span class="p-2 bg-emerald-500/10 text-emerald-400 rounded-lg">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </span>
+                </div>
+                <div id="kpiFinalValue" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">$873,769</div>
+                <div class="mt-3 flex items-center text-xs text-emerald-400 font-medium">
+                    <span id="kpiGrowthMultiplier">7.2x</span>
+                    <span class="text-slate-400 ml-1.5">total capital multiplier</span>
+                </div>
+            </div>
+
+            <!-- KPI 2: Total Contributions -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-lg">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-sm font-medium text-slate-400">Total Contributions</span>
+                    <span class="p-2 bg-slate-800 text-slate-300 rounded-lg">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3" />
+                        </svg>
+                    </span>
+                </div>
+                <div id="kpiTotalContributions" class="text-2xl sm:text-3xl font-bold text-slate-100 tracking-tight">$121,000</div>
+                <div class="mt-3 flex items-center text-xs text-slate-400">
+                    <span id="kpiContribPercent" class="text-slate-300 font-semibold mr-1">13.8%</span> of final portfolio
+                </div>
+            </div>
+
+            <!-- KPI 3: Total Compound Interest Earned -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-lg">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-sm font-medium text-slate-400">Compound Interest Earned</span>
+                    <span class="p-2 bg-emerald-500/10 text-emerald-400 rounded-lg">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+                        </svg>
+                    </span>
+                </div>
+                <div id="kpiInterestEarned" class="text-2xl sm:text-3xl font-bold text-emerald-400 tracking-tight">$752,769</div>
+                <div class="mt-3 flex items-center text-xs text-slate-400">
+                    <span id="kpiInterestPercent" class="text-emerald-400 font-semibold mr-1">86.2%</span> pure investment growth
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Main Interactive Grid: Controls (Left) + Chart (Right) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Left Column: Input Controls Panel (4 cols on lg) -->
+            <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
+                <div class="border-b border-slate-800 pb-4">
+                    <h2 class="text-lg font-semibold text-white">Simulation Parameters</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Adjust sliders or type exact figures</p>
+                </div>
+
+                <!-- Control 1: Starting Savings -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <label for="startingSavingsInput" class="text-sm font-medium text-slate-300">Starting Savings</label>
+                        <div class="relative flex items-center">
+                            <span class="absolute left-3 text-slate-400 text-sm font-medium">$</span>
+                            <input type="number" id="startingSavingsInput" min="0" max="25000" step="100" value="1000"
+                                class="w-28 bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-lg py-1.5 pl-7 pr-3 text-right text-sm font-semibold text-white transition-all">
+                        </div>
+                    </div>
+                    <input type="range" id="startingSavingsSlider" min="0" max="25000" step="100" value="1000" class="w-full">
+                    <div class="flex justify-between text-[11px] text-slate-500 font-medium">
+                        <span>$0</span>
+                        <span>$25,000</span>
+                    </div>
+                </div>
+
+                <!-- Control 2: Monthly Investment -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <label for="monthlyInvestInput" class="text-sm font-medium text-slate-300">Monthly Investment</label>
+                        <div class="relative flex items-center">
+                            <span class="absolute left-3 text-slate-400 text-sm font-medium">$</span>
+                            <input type="number" id="monthlyInvestInput" min="50" max="3000" step="25" value="250"
+                                class="w-28 bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-lg py-1.5 pl-7 pr-3 text-right text-sm font-semibold text-white transition-all">
+                        </div>
+                    </div>
+                    <input type="range" id="monthlyInvestSlider" min="50" max="3000" step="25" value="250" class="w-full">
+                    <div class="flex justify-between text-[11px] text-slate-500 font-medium">
+                        <span>$50/mo</span>
+                        <span>$3,000/mo</span>
+                    </div>
+                </div>
+
+                <!-- Control 3: Annual Return Rate -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <label for="returnRateInput" class="text-sm font-medium text-slate-300">Annual Return Rate</label>
+                        <div class="relative flex items-center">
+                            <input type="number" id="returnRateInput" min="3" max="15" step="0.1" value="8"
+                                class="w-24 bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-lg py-1.5 pl-3 pr-7 text-right text-sm font-semibold text-emerald-400 transition-all">
+                            <span class="absolute right-3 text-slate-400 text-sm font-medium">%</span>
+                        </div>
+                    </div>
+                    <input type="range" id="returnRateSlider" min="3" max="15" step="0.1" value="8" class="w-full">
+                    <div class="flex justify-between text-[11px] text-slate-500 font-medium">
+                        <span>3% (Conservative)</span>
+                        <span>8% (S&P Avg)</span>
+                        <span>15%</span>
+                    </div>
+                </div>
+
+                <!-- Control 4: Time Horizon -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <label for="timeHorizonInput" class="text-sm font-medium text-slate-300">Time Horizon</label>
+                        <div class="relative flex items-center">
+                            <input type="number" id="timeHorizonInput" min="5" max="40" step="1" value="40"
+                                class="w-24 bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-lg py-1.5 pl-3 pr-10 text-right text-sm font-semibold text-white transition-all">
+                            <span class="absolute right-3 text-slate-400 text-xs font-medium">yrs</span>
+                        </div>
+                    </div>
+                    <input type="range" id="timeHorizonSlider" min="5" max="40" step="1" value="40" class="w-full">
+                    <div class="flex justify-between text-[11px] text-slate-500 font-medium">
+                        <span>5 Years</span>
+                        <span>20 Years</span>
+                        <span>40 Years</span>
+                    </div>
+                </div>
+
+                <!-- Quick Preset Buttons -->
+                <div class="pt-3 border-t border-slate-800">
+                    <span class="text-xs font-medium text-slate-400 block mb-2.5">Quick Scenarios:</span>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" onclick="applyPreset(1000, 250, 8, 40)" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 py-2 px-2 rounded-lg border border-slate-700 transition">
+                            Starter FI
+                        </button>
+                        <button type="button" onclick="applyPreset(10000, 1000, 9, 25)" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 py-2 px-2 rounded-lg border border-slate-700 transition">
+                            Aggressive
+                        </button>
+                        <button type="button" onclick="applyPreset(25000, 2500, 8, 15)" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 py-2 px-2 rounded-lg border border-slate-700 transition">
+                            Fast Track
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Interactive Growth Chart (8 cols on lg) -->
+            <div class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                    <div>
+                        <h2 class="text-lg font-semibold text-white">Projected Wealth Trajectory</h2>
+                        <p class="text-xs text-slate-400">Hover over any year to inspect exact portfolio vs. principal breakdown</p>
+                    </div>
+                    <!-- Legend Indicators -->
+                    <div class="flex items-center gap-4 text-xs font-medium">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-full bg-emerald-400 inline-block"></span>
+                            <span class="text-slate-300">Portfolio Value</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-full bg-slate-500 inline-block"></span>
+                            <span class="text-slate-300">Total Contributions</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Responsive Chart Canvas Container -->
+                <div class="relative w-full h-[340px] sm:h-[410px]">
+                    <canvas id="wealthChart"></canvas>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Bottom Section: Year-by-Year Breakdown Table + CSV Export -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+            <div class="p-6 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg font-semibold text-white">Year-by-Year Projection Schedule</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Detailed annual snapshot of contributions, compound interest, and ending balance</p>
+                </div>
+                
+                <div class="flex items-center gap-3">
+                    <button id="toggleTableBtn" class="text-xs sm:text-sm font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+                        <span id="toggleTableText">Collapse Table</span>
+                        <svg id="toggleTableIcon" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
+                        </svg>
+                    </button>
+
+                    <button id="exportCsvBtn" class="text-xs sm:text-sm font-semibold text-slate-950 bg-emerald-400 hover:bg-emerald-300 px-4 py-2 rounded-xl shadow-lg shadow-emerald-500/20 transition flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                        </svg>
+                        <span>Export to CSV</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Scrollable Table Wrapper -->
+            <div id="tableContainer" class="overflow-x-auto max-h-96 overflow-y-auto transition-all duration-300">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-slate-950/90 sticky top-0 z-10 backdrop-blur-sm border-b border-slate-800">
+                        <tr>
+                            <th class="py-3.5 px-6 text-xs font-semibold uppercase tracking-wider text-slate-400">Year</th>
+                            <th class="py-3.5 px-6 text-xs font-semibold uppercase tracking-wider text-slate-400">Annual Deposit</th>
+                            <th class="py-3.5 px-6 text-xs font-semibold uppercase tracking-wider text-slate-400">Total Contributions</th>
+                            <th class="py-3.5 px-6 text-xs font-semibold uppercase tracking-wider text-slate-400">Annual Interest</th>
+                            <th class="py-3.5 px-6 text-xs font-semibold uppercase tracking-wider text-slate-400">Total Interest Earned</th>
+                            <th class="py-3.5 px-6 text-xs font-semibold uppercase tracking-wider text-emerald-400 text-right">Ending Portfolio Value</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scheduleTableBody" class="divide-y divide-slate-800/60 text-sm">
+                        <!-- Dynamically Populated Rows -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast Notification for CSV Export / Reset -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 bg-slate-800 border border-emerald-500/40 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-300 z-50 pointer-events-none">
+        <div class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+            </svg>
+        </div>
+        <span id="toastMessage" class="text-sm font-medium">Projection exported to CSV!</span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+            <p>WealthPulse Financial Independence Simulator • Monthly Compounding Engine</p>
+            <p>For educational & financial modeling purposes.</p>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // ==========================================
+        // 1. STATE & DOM REFERENCES
+        // ==========================================
+        const state = {
+            startingSavings: 1000,
+            monthlyInvestment: 250,
+            annualReturnRate: 8,
+            timeHorizon: 40,
+            scheduleData: []
+        };
+
+        // Inputs & Sliders
+        const inputs = {
+            startNum: document.getElementById('startingSavingsInput'),
+            startSlide: document.getElementById('startingSavingsSlider'),
+            monthNum: document.getElementById('monthlyInvestInput'),
+            monthSlide: document.getElementById('monthlyInvestSlider'),
+            rateNum: document.getElementById('returnRateInput'),
+            rateSlide: document.getElementById('returnRateSlider'),
+            yearsNum: document.getElementById('timeHorizonInput'),
+            yearsSlide: document.getElementById('timeHorizonSlider')
+        };
+
+        // KPI Elements
+        const kpis = {
+            finalValue: document.getElementById('kpiFinalValue'),
+            multiplier: document.getElementById('kpiGrowthMultiplier'),
+            totalContrib: document.getElementById('kpiTotalContributions'),
+            contribPercent: document.getElementById('kpiContribPercent'),
+            interestEarned: document.getElementById('kpiInterestEarned'),
+            interestPercent: document.getElementById('kpiInterestPercent')
+        };
+
+        // Table & Action Elements
+        const tableBody = document.getElementById('scheduleTableBody');
+        const tableContainer = document.getElementById('tableContainer');
+        const toggleTableBtn = document.getElementById('toggleTableBtn');
+        const toggleTableText = document.getElementById('toggleTableText');
+        const toggleTableIcon = document.getElementById('toggleTableIcon');
+        const exportCsvBtn = document.getElementById('exportCsvBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        let wealthChartInstance = null;
+        let isTableCollapsed = false;
+
+        // ==========================================
+        // 2. CURRENCY & NUMBER FORMATTERS
+        // ==========================================
+        const currencyFormatter = new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: 'USD',
+            maximumFractionDigits: 0
+        });
+
+        const exactCurrencyFormatter = new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: 'USD',
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+        // ==========================================
+        // 3. CORE FINANCIAL ENGINE (COMPOUND MONTHLY)
+        // ==========================================
+        function calculateWealthProjection() {
+            const P = parseFloat(state.startingSavings) || 0;
+            const PMT = parseFloat(state.monthlyInvestment) || 0;
+            const annualRate = (parseFloat(state.annualReturnRate) || 0) / 100;
+            const years = parseInt(state.timeHorizon) || 1;
+
+            const monthlyRate = annualRate / 12;
+            const totalMonths = years * 12;
+
+            let currentBalance = P;
+            let totalContributions = P;
+            let prevYearBalance = P;
+            let prevYearContributions = P;
+
+            const schedule = [];
+
+            // Iterate month by month for exact monthly compounding
+            for (let month = 1; month <= totalMonths; month++) {
+                // Interest accrued this month on existing balance
+                const monthlyInterest = currentBalance * monthlyRate;
+                currentBalance += monthlyInterest + PMT;
+                totalContributions += PMT;
+
+                // Record annual snapshot at the end of every 12 months
+                if (month % 12 === 0) {
+                    const yearNum = month / 12;
+                    const annualDeposit = totalContributions - prevYearContributions;
+                    const totalInterestEarned = currentBalance - totalContributions;
+                    const annualInterest = (currentBalance - prevYearBalance) - annualDeposit;
+
+                    schedule.push({
+                        year: yearNum,
+                        annualDeposit: annualDeposit,
+                        totalContributions: totalContributions,
+                        annualInterest: annualInterest,
+                        totalInterestEarned: totalInterestEarned,
+                        endingBalance: currentBalance
+                    });
+
+                    prevYearBalance = currentBalance;
+                    prevYearContributions = totalContributions;
+                }
+            }
+
+            state.scheduleData = schedule;
+            updateDashboardUI();
+        }
+
+        // ==========================================
+        // 4. UPDATE UI (KPIs, CHART, TABLE)
+        // ==========================================
+        function updateDashboardUI() {
+            const data = state.scheduleData;
+            if (!data.length) return;
+
+            const finalYear = data[data.length - 1];
+            const finalVal = finalYear.endingBalance;
+            const totalContrib = finalYear.totalContributions;
+            const totalInterest = finalYear.totalInterestEarned;
+
+            // Update KPI Cards
+            kpis.finalValue.textContent = currencyFormatter.format(finalVal);
+            kpis.totalContrib.textContent = currencyFormatter.format(totalContrib);
+            kpis.interestEarned.textContent = currencyFormatter.format(totalInterest);
+
+            const multiplier = totalContrib > 0 ? (finalVal / totalContrib).toFixed(1) : '0.0';
+            kpis.multiplier.textContent = `${multiplier}x`;
+
+            const contribPct = finalVal > 0 ? ((totalContrib / finalVal) * 100).toFixed(1) : '0.0';
+            const interestPct = finalVal > 0 ? ((totalInterest / finalVal) * 100).toFixed(1) : '0.0';
+            kpis.contribPercent.textContent = `${contribPct}%`;
+            kpis.interestPercent.textContent = `${interestPct}%`;
+
+            // Update Chart.js
+            updateChart(data);
+
+            // Update Table
+            renderTable(data);
+        }
+
+        // ==========================================
+        // 5. CHART.JS CONFIGURATION & RENDERING
+        // ==========================================
+        function initChart() {
+            const ctx = document.getElementById('wealthChart').getContext('2d');
+
+            // Create Emerald Gradient Fill
+            const emeraldGradient = ctx.createLinearGradient(0, 0, 0, 400);
+            emeraldGradient.addColorStop(0, 'rgba(16, 185, 129, 0.35)');
+            emeraldGradient.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+
+            // Create Slate Gradient Fill
+            const slateGradient = ctx.createLinearGradient(0, 0, 0, 400);
+            slateGradient.addColorStop(0, 'rgba(100, 116, 139, 0.25)');
+            slateGradient.addColorStop(1, 'rgba(100, 116, 139, 0.0)');
+
+            wealthChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: 'Projected Portfolio Value',
+                            data: [],
+                            borderColor: '#10b981', // emerald-500
+                            backgroundColor: emeraldGradient,
+                            borderWidth: 3,
+                            pointRadius: 0,
+                            pointHoverRadius: 6,
+                            pointHoverBackgroundColor: '#10b981',
+                            pointHoverBorderColor: '#ffffff',
+                            pointHoverBorderWidth: 2,
+                            fill: true,
+                            tension: 0.35
+                        },
+                        {
+                            label: 'Total Contributions',
+                            data: [],
+                            borderColor: '#64748b', // slate-500
+                            backgroundColor: slateGradient,
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            pointRadius: 0,
+                            pointHoverRadius: 5,
+                            pointHoverBackgroundColor: '#94a3b8',
+                            pointHoverBorderColor: '#0f172a',
+                            pointHoverBorderWidth: 2,
+                            fill: true,
+                            tension: 0.2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            display: false // Using custom crisp header legend
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            titleColor: '#f8fafc',
+                            bodyColor: '#cbd5e1',
+                            borderColor: '#334155',
+                            borderWidth: 1,
+                            padding: 14,
+                            cornerRadius: 12,
+                            displayColors: true,
+                            boxPadding: 6,
+                            titleFont: { family: 'Inter', size: 13, weight: '700' },
+                            bodyFont: { family: 'Inter', size: 12 },
+                            callbacks: {
+                                title: function(context) {
+                                    return `Year ${context[0].label}`;
+                                },
+                                label: function(context) {
+                                    const label = context.dataset.label || '';
+                                    const val = context.parsed.y;
+                                    return ` ${label}: ${currencyFormatter.format(val)}`;
+                                },
+                                afterBody: function(context) {
+                                    const idx = context[0].dataIndex;
+                                    const yearRow = state.scheduleData[idx];
+                                    if (yearRow) {
+                                        return [
+                                            `────────────────────────`,
+                                            ` Interest Earned: ${currencyFormatter.format(yearRow.totalInterestEarned)}`
+                                        ];
+                                    }
+                                    return [];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: 'rgba(51, 65, 85, 0.3)',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: '#94a3b8',
+                                font: { family: 'Inter', size: 11 },
+                                maxTicksLimit: 10,
+                                callback: function(val, index) {
+                                    const yr = this.getLabelForValue(val);
+                                    return `Yr ${yr}`;
+                                }
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: 'rgba(51, 65, 85, 0.3)',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: '#94a3b8',
+                                font: { family: 'Inter', size: 11 },
+                                callback: function(value) {
+                                    if (value >= 1000000) return '$' + (value / 1000000).toFixed(1) + 'M';
+                                    if (value >= 1000) return '$' + (value / 1000).toFixed(0) + 'k';
+                                    return '$' + value;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateChart(schedule) {
+            if (!wealthChartInstance) return;
+
+            wealthChartInstance.data.labels = schedule.map(row => row.year);
+            wealthChartInstance.data.datasets[0].data = schedule.map(row => Math.round(row.endingBalance));
+            wealthChartInstance.data.datasets[1].data = schedule.map(row => Math.round(row.totalContributions));
+            wealthChartInstance.update('none'); // Smooth instant update without lag
+        }
+
+        // ==========================================
+        // 6. RENDER YEAR-BY-YEAR TABLE
+        // ==========================================
+        function renderTable(schedule) {
+            const rowsHtml = schedule.map(row => `
+                <tr class="hover:bg-slate-800/40 transition-colors">
+                    <td class="py-3 px-6 font-semibold text-white">Year ${row.year}</td>
+                    <td class="py-3 px-6 text-slate-300">${exactCurrencyFormatter.format(row.annualDeposit)}</td>
+                    <td class="py-3 px-6 text-slate-300">${exactCurrencyFormatter.format(row.totalContributions)}</td>
+                    <td class="py-3 px-6 text-emerald-400/90">+${exactCurrencyFormatter.format(row.annualInterest)}</td>
+                    <td class="py-3 px-6 text-emerald-400 font-medium">${exactCurrencyFormatter.format(row.totalInterestEarned)}</td>
+                    <td class="py-3 px-6 text-right font-bold text-white">${exactCurrencyFormatter.format(row.endingBalance)}</td>
+                </tr>
+            `).join('');
+
+            tableBody.innerHTML = rowsHtml;
+        }
+
+        // ==========================================
+        // 7. INPUT SYNCHRONIZATION & EVENT LISTENERS
+        // ==========================================
+        function bindInputPair(sliderEl, numberEl, stateKey, min, max) {
+            // Slider moves -> update number input & state
+            sliderEl.addEventListener('input', () => {
+                const val = parseFloat(sliderEl.value);
+                numberEl.value = val;
+                state[stateKey] = val;
+                calculateWealthProjection();
+            });
+
+            // Number typed -> clamp within min/max, update slider & state
+            numberEl.addEventListener('input', () => {
+                let val = parseFloat(numberEl.value);
+                if (isNaN(val)) return;
+                if (val > max) val = max;
+                if (val < min) val = min;
+                sliderEl.value = val;
+                state[stateKey] = val;
+                calculateWealthProjection();
+            });
+
+            // On blur, enforce clean clamped value in numeric box
+            numberEl.addEventListener('blur', () => {
+                let val = parseFloat(numberEl.value);
+                if (isNaN(val) || val < min) val = min;
+                if (val > max) val = max;
+                numberEl.value = val;
+                sliderEl.value = val;
+                state[stateKey] = val;
+                calculateWealthProjection();
+            });
+        }
+
+        // Apply Preset Scenarios
+        window.applyPreset = function(start, monthly, rate, years) {
+            state.startingSavings = start;
+            state.monthlyInvestment = monthly;
+            state.annualReturnRate = rate;
+            state.timeHorizon = years;
+
+            inputs.startNum.value = start;
+            inputs.startSlide.value = start;
+            inputs.monthNum.value = monthly;
+            inputs.monthSlide.value = monthly;
+            inputs.rateNum.value = rate;
+            inputs.rateSlide.value = rate;
+            inputs.yearsNum.value = years;
+            inputs.yearsSlide.value = years;
+
+            calculateWealthProjection();
+            showToast('Scenario preset applied!');
+        };
+
+        // Reset Button
+        resetBtn.addEventListener('click', () => {
+            applyPreset(1000, 250, 8, 40);
+            showToast('Reset to default values');
+        });
+
+        // Toggle Table Collapse/Expand
+        toggleTableBtn.addEventListener('click', () => {
+            isTableCollapsed = !isTableCollapsed;
+            if (isTableCollapsed) {
+                tableContainer.style.maxHeight = '0px';
+                toggleTableText.textContent = 'Expand Table';
+                toggleTableIcon.style.transform = 'rotate(180deg)';
+            } else {
+                tableContainer.style.maxHeight = '24rem'; // max-h-96
+                toggleTableText.textContent = 'Collapse Table';
+                toggleTableIcon.style.transform = 'rotate(0deg)';
+            }
+        });
+
+        // ==========================================
+        // 8. EXPORT TO CSV FUNCTIONALITY
+        // ==========================================
+        exportCsvBtn.addEventListener('click', () => {
+            if (!state.scheduleData.length) return;
+
+            const headers = [
+                'Year',
+                'Annual Deposit ($)',
+                'Total Contributions ($)',
+                'Annual Interest ($)',
+                'Total Interest Earned ($)',
+                'Portfolio Value ($)'
+            ];
+
+            const csvRows = [
+                headers.join(','),
+                ...state.scheduleData.map(row => [
+                    row.year,
+                    row.annualDeposit.toFixed(2),
+                    row.totalContributions.toFixed(2),
+                    row.annualInterest.toFixed(2),
+                    row.totalInterestEarned.toFixed(2),
+                    row.endingBalance.toFixed(2)
+                ].join(','))
+            ];
+
+            const csvString = csvRows.join('\n');
+            const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+            link.setAttribute('href', url);
+            link.setAttribute('download', `wealth_projection_${state.timeHorizon}yrs_${state.annualReturnRate}pct.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('Custom projection downloaded as CSV!');
+        });
+
+        // Toast Helper
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotification');
+            const toastMsg = document.getElementById('toastMessage');
+            toastMsg.textContent = msg;
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // ==========================================
+        // 9. INITIALIZE ON LOAD
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            initChart();
+            bindInputPair(inputs.startSlide, inputs.startNum, 'startingSavings', 0, 25000);
+            bindInputPair(inputs.monthSlide, inputs.monthNum, 'monthlyInvestment', 50, 3000);
+            bindInputPair(inputs.rateSlide, inputs.rateNum, 'annualReturnRate', 3, 15);
+            bindInputPair(inputs.yearsSlide, inputs.yearsNum, 'timeHorizon', 5, 40);
+            calculateWealthProjection();
+        });
+    </script>
+</body>
+</html>
