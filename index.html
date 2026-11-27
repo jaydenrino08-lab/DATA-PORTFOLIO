@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jayden | Data Analytics & ML Portfolio</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; line-height: 1.6; padding: 3rem 1.5rem; }
+    .container { max-width: 900px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 3rem; }
+    h1 { font-size: 2.25rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.5rem; }
+    .subtitle { color: #94a3b8; font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
+    .badges { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.25rem; }
+    .badge { background: #1e293b; border: 1px solid #334155; color: #38bdf8; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.85rem; font-weight: 500; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 1.75rem; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s, border-color 0.2s; }
+    .card:hover { transform: translateY(-4px); border-color: #38bdf8; }
+    .tag { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #38bdf8; font-weight: 700; margin-bottom: 0.5rem; }
+    .card h2 { font-size: 1.35rem; margin-bottom: 0.75rem; color: #ffffff; }
+    .card p { color: #cbd5e1; font-size: 0.95rem; margin-bottom: 1.5rem; }
+    .btn { display: inline-block; text-align: center; background: #0284c7; color: #ffffff; text-decoration: none; font-weight: 600; padding: 0.65rem 1.25rem; border-radius: 8px; transition: background 0.2s; }
+    .btn:hover { background: #0369a1; }
+    .btn-secondary { background: #334155; }
+    .btn-secondary:hover { background: #475569; }
+    footer { text-align: center; margin-top: 4rem; color: #64748b; font-size: 0.9rem; }
+    footer a { color: #38bdf8; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Data Analytics &amp; ML Portfolio</h1>
+      <p class="subtitle">End-to-end predictive modeling, financial forecasting, and API-driven data pipelines built in Python &amp; JavaScript.</p>
+      <div class="badges">
+        <span class="badge">Python &amp; Pandas</span>
+        <span class="badge">Scikit-Learn</span>
+        <span class="badge">REST APIs &amp; JSON</span>
+        <span class="badge">Interactive Web Apps</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <div>
+          <div class="tag">Machine Learning Capstone</div>
+          <h2>Customer Churn Risk Calculator</h2>
+          <p>Logistic Regression model trained on 7,043 telecom records (79.77% accuracy). Exported model weights into a real-time retention simulator.</p>
+        </div>
+        <a href="customer_churn_risk_calculator.html" class="btn">Launch Calculator &rarr;</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="tag">Financial Modeling &amp; Viz</div>
+          <h2>WealthPulse Forecaster</h2>
+          <p>Interactive compound wealth projection model translating multi-variable savings and return rates into dynamic visual growth trajectories.</p>
+        </div>
+        <a href="financial_independence_calculator.html" class="btn">Launch WealthPulse &rarr;</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="tag">Data Engineering</div>
+          <h2>API Data Wrangling Pipeline</h2>
+          <p>Automated Python ETL workflow ingesting live JSON endpoints, cleaning missing records, and executing multi-table Pandas relational joins.</p>
+        </div>
+        <a href="https://github.com/jaydenrino08-lab/DATA-PORTFOLIO" target="_blank" class="btn btn-secondary">View GitHub Repo &rarr;</a>
+      </div>
+    </div>
+
+    <footer>
+      Built by <a href="https://github.com/jaydenrino08-lab" target="_blank">jaydenrino08-lab</a> &bull; Dar es Salaam, Tanzania
+    </footer>
+  </div>
+</body>
+</html>
